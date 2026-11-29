@@ -12,7 +12,7 @@ load_dotenv()
 
 class LLMService:
     def __init__(self) -> None:
-        self.model = os.getenv("LITELLM_MODEL", "groq/llama-3.1-8b-instant")
+        self.model = os.getenv("LITELLM_MODEL", "groq/qwen/qwen3.8-27b")
 
     def _extract_json(self, content: str) -> dict[str, Any]:
         cleaned = content.strip()

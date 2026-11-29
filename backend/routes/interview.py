@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -5,6 +7,9 @@ from database import get_db
 from models.interview import Interview
 from models.schemas import AnswerRequest, EvaluationResponse, ReportResponse, StartInterviewRequest, StartInterviewResponse
 from services.interview_service import InterviewService
+
+logger = logging.getLogger(__name__)
+RETRY_MESSAGE = "The AI is busy right now. Please retry."
 
 router = APIRouter(prefix="/api/interview", tags=["interview"])
 service = InterviewService()
@@ -22,7 +27,8 @@ async def start_interview(payload: StartInterviewRequest, db: Session = Depends(
             interview_type=interview.interview_type,
         )
     except Exception as exc:
-        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+        logger.exception("LLM request failed")
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=RETRY_MESSAGE) from exc
 
 
 @router.post("/answer", response_model=EvaluationResponse)
@@ -46,7 +52,8 @@ async def answer_question(payload: AnswerRequest, db: Session = Depends(get_db))
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+        logger.exception("LLM request failed")
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=RETRY_MESSAGE) from exc
 
 
 @router.get("/report/{interview_id}", response_model=ReportResponse)
@@ -61,4 +68,5 @@ async def get_report(interview_id: int, db: Session = Depends(get_db)):
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+        logger.exception("LLM request failed")
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=RETRY_MESSAGE) from exc

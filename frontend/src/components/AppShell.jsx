@@ -1,26 +1,23 @@
 import { Outlet, Link, useLocation } from "react-router-dom";
-import { BrainCircuit, Github } from "lucide-react";
 
 export default function AppShell() {
   const location = useLocation();
+  const onSetup = location.pathname === "/setup";
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b border-white/10 bg-slate-950/60 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <Link to="/" className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-lg bg-cyan-300/15 text-cyan-200">
-              <BrainCircuit size={22} />
-            </span>
-            <span className="font-semibold tracking-wide">AI Interview Simulator</span>
+      <header className="border-b border-line bg-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+          <Link to="/" className="text-lg font-semibold tracking-tight">
+            AI Interview Simulator
           </Link>
-          <nav className="flex items-center gap-2 text-sm text-slate-300">
-            <Link className={`rounded-lg px-3 py-2 ${location.pathname === "/setup" ? "bg-white/10 text-white" : ""}`} to="/setup">
+          <nav className="text-sm font-medium">
+            <Link
+              to="/setup"
+              className={`border-b-2 pb-1 ${onSetup ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"}`}
+            >
               Practice
             </Link>
-            <a className="rounded-lg p-2 hover:bg-white/10" href="https://github.com" aria-label="GitHub">
-              <Github size={18} />
-            </a>
           </nav>
         </div>
       </header>

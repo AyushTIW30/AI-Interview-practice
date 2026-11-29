@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, BriefcaseBusiness } from "lucide-react";
 import LoadingButton from "../components/LoadingButton";
 import { startInterview } from "../lib/api";
 import { saveSession } from "../lib/storage";
@@ -11,21 +10,22 @@ const types = ["HR", "Technical", "Project-based", "Mixed"];
 
 function OptionGroup({ label, options, value, onChange }) {
   return (
-    <div>
-      <h2 className="text-sm font-semibold uppercase tracking-[0.25em] text-slate-400">{label}</h2>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <fieldset>
+      <legend className="font-semibold">{label}</legend>
+      <div className="mt-3 flex flex-wrap gap-2">
         {options.map((option) => (
           <button
             key={option}
             type="button"
+            aria-pressed={value === option}
             onClick={() => onChange(option)}
-            className={`select-card ${value === option ? "select-card-active" : ""}`}
+            className={`chip ${value === option ? "chip-active" : ""}`}
           >
-            <span className="font-semibold text-slate-100">{option}</span>
+            {option}
           </button>
         ))}
       </div>
-    </div>
+    </fieldset>
   );
 }
 
@@ -57,29 +57,27 @@ export default function Setup() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mb-8 flex items-center gap-3">
-        <span className="grid h-12 w-12 place-items-center rounded-lg bg-indigo-400/15 text-indigo-200">
-          <BriefcaseBusiness />
-        </span>
-        <div>
-          <p className="text-sm uppercase tracking-[0.3em] text-cyan-200/80">Interview setup</p>
-          <h1 className="text-3xl font-bold">Choose your practice track</h1>
-        </div>
-      </div>
+    <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
+      <h1 className="text-3xl font-bold tracking-tight">Set up your interview</h1>
+      <p className="mt-3 text-muted">Choose what you want to practice. You will get five questions.</p>
 
-      <form onSubmit={handleStart} className="glass space-y-9 rounded-xl p-6 sm:p-8">
+      <form onSubmit={handleStart} className="mt-10 space-y-8">
         <OptionGroup label="Role" options={roles} value={role} onChange={setRole} />
-        <OptionGroup label="Difficulty" options={difficulties} value={difficulty} onChange={setDifficulty} />
+        <OptionGroup label="Experience level" options={difficulties} value={difficulty} onChange={setDifficulty} />
         <OptionGroup label="Interview type" options={types} value={interviewType} onChange={setInterviewType} />
 
-        {error ? <div className="rounded-lg border border-red-300/20 bg-red-400/10 p-4 text-sm text-red-100">{error}</div> : null}
+        {error ? (
+          <div className="notice-error flex flex-wrap items-center justify-between gap-3" role="alert">
+            <span>{error}</span>
+            <button type="button" onClick={handleStart} disabled={loading} className="btn-secondary !px-4 !py-2">
+              Retry
+            </button>
+          </div>
+        ) : null}
 
-        <div className="flex justify-end">
-          <LoadingButton loading={loading} type="submit">
-            Generate first question <ArrowRight size={18} />
-          </LoadingButton>
-        </div>
+        <LoadingButton loading={loading} type="submit">
+          Start interview
+        </LoadingButton>
       </form>
     </div>
   );

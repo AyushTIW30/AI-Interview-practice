@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { FileText, Mic, MicOff, SendHorizonal } from "lucide-react";
+import { Mic, MicOff } from "lucide-react";
 import FeedbackPanel from "../components/FeedbackPanel";
 import LoadingButton from "../components/LoadingButton";
 import { submitAnswer } from "../lib/api";
@@ -89,55 +89,61 @@ export default function Interview() {
   }
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:px-8">
-      <section className="glass rounded-xl p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:gap-0">
+      <section className="lg:pr-10">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h1 className="text-lg font-semibold">{session.role}</h1>
+          <p className="text-sm text-muted">Question {progress} of 5</p>
+        </div>
+
+        <div className="mt-3 flex gap-1.5" aria-hidden="true">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <span key={n} className={`h-1.5 flex-1 rounded-full ${n <= progress ? "bg-ink" : "bg-line"}`} />
+          ))}
+        </div>
+
+        <p className="mt-8 font-serif text-2xl leading-snug sm:text-3xl">{session.currentQuestion}</p>
+
+        <form onSubmit={handleSubmit} className="mt-8 space-y-4">
           <div>
-            <p className="text-sm uppercase tracking-[0.28em] text-cyan-200/80">Live interview</p>
-            <h1 className="mt-2 text-2xl font-bold">{session.role}</h1>
+            <label htmlFor="answer" className="font-semibold">Your answer</label>
+            <textarea
+              id="answer"
+              className="input mt-2 min-h-44 resize-y"
+              value={answer}
+              onChange={(event) => setAnswer(event.target.value)}
+              placeholder="Write your answer the way you would say it in the interview."
+            />
           </div>
-          <span className="rounded-full bg-white/[0.08] px-3 py-1 text-sm text-slate-300">
-            Question {progress} of 5
-          </span>
-        </div>
-
-        <div className="mt-6 h-2 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full rounded-full bg-gradient-to-r from-indigo-400 to-cyan-300" style={{ width: `${(progress / 5) * 100}%` }} />
-        </div>
-
-        <div className="mt-8 rounded-lg border border-white/10 bg-white/[0.06] p-5">
-          <p className="text-sm font-semibold text-cyan-200">Interviewer asks</p>
-          <p className="mt-3 text-xl leading-8 text-slate-100">{session.currentQuestion}</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <textarea
-            className="input min-h-44 resize-y"
-            value={answer}
-            onChange={(event) => setAnswer(event.target.value)}
-            placeholder="Type your answer here. Be specific, structured, and practical."
-          />
-          {error ? <div className="rounded-lg border border-red-300/20 bg-red-400/10 p-3 text-sm text-red-100">{error}</div> : null}
+          {error ? (
+            <div className="notice-error flex flex-wrap items-center justify-between gap-3" role="alert">
+              <span>{error}</span>
+              <button type="button" onClick={handleSubmit} disabled={loading} className="btn-secondary !px-4 !py-2">
+                Retry
+              </button>
+            </div>
+          ) : null}
           <div className="flex flex-col gap-3 sm:flex-row sm:justify-between">
             <button type="button" onClick={toggleListening} className="btn-secondary">
               {listening ? <MicOff size={18} /> : <Mic size={18} />}
               {listening ? "Stop voice" : "Voice answer"}
             </button>
             <LoadingButton loading={loading} type="submit" disabled={!answer.trim()}>
-              Submit answer <SendHorizonal size={18} />
+              Submit answer
             </LoadingButton>
           </div>
         </form>
 
         {session.evaluations.length > 0 ? (
-          <Link to={`/report/${id}`} className="btn-secondary mt-5 w-full">
-            <FileText size={18} />
+          <Link to={`/report/${id}`} className="mt-6 inline-block text-sm font-medium text-accent underline underline-offset-4">
             Finish and view report
           </Link>
         ) : null}
       </section>
 
-      <FeedbackPanel evaluation={latestEvaluation} />
+      <div className="border-t border-line pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+        <FeedbackPanel evaluation={latestEvaluation} />
+      </div>
     </div>
   );
 }
